@@ -1,6 +1,8 @@
 # Project page
 
 A static site. Serve the folder with any web server, or copy it to a GitHub Pages repository.
+
+Live at https://flocknavigation.github.io (repository `flocknavigation/flocknavigation.github.io`). To update it: `git add -A && git commit -m "..." && git push`.
 It needs a server: opening `index.html` as a file does not load the scripts.
 
 ```bash
