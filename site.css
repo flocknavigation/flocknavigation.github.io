@@ -110,7 +110,7 @@ section > .head { margin-bottom: var(--s5); } .head p { margin-top: var(--s3); f
 .pi-stage .wrap { position: absolute; z-index: 2; inset: var(--bar) 0 0; margin-inline: auto; display: grid; align-content: center; opacity: var(--show, 0); transform: scale(calc(0.94 + 0.06 * var(--show, 0))); } .pi-stage .pair { margin-top: 0; } .pi-stage .plot svg { clip-path: inset(-12px calc(100% * (1 - var(--trace, 0))) -12px -44px); }
 .pi-track.on + #piResult { position: relative; z-index: 1; margin-top: -60svh; }
 
-#filmv { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--r); background: var(--paper-2); }
+#filmv { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: var(--r); background: var(--paper-2); }
 .cite { padding-block: var(--s8) var(--s6); } .cite pre { margin-top: var(--s4); padding: var(--s4); background: var(--paper-2); border-radius: var(--r-s); overflow-x: auto; font: 400 0.875rem/1.65 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink-2); } .cite p { margin-top: var(--s4); }
 footer { border-top: 1px solid var(--rule); padding-block: var(--s4) var(--s5); font-size: 0.8125rem; color: var(--muted); } footer p { max-width: none; }
 

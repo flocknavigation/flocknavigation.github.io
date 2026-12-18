@@ -341,10 +341,11 @@ const barState = () => bar.classList.toggle('solid', scrollY > hero.offsetHeight
   const items = $$('.clip'), step = (d) => { const at = items.reduce((b, c, i) => (Math.abs(c.getBoundingClientRect().left - 60) < Math.abs(items[b].getBoundingClientRect().left - 60) ? i : b), 0); items[clamp(at + d, 0, items.length - 1)].scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start' }); };
   $$('[data-clip]').forEach((b) => (b.onclick = () => step(+b.dataset.clip)));
   reel.onkeydown = (e) => { if (e.target === reel && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1); } };
-  const film = $('#filmv'), langs = $$('[data-film]');
-  const narrate = (b) => { if (b.getAttribute('aria-pressed') === 'true') return; const go = !film.paused; pressed(langs, b); film.src = `media/${b.dataset.film}.mp4`; if (go) film.play().catch(() => {}); };
+  let film = $('#filmv'), seen = false; const langs = $$('[data-film]');   // data-film holds the YouTube video id
+  addEventListener('blur', () => { seen ||= document.activeElement === film; });   // a click inside the player moves focus into its frame
+  const narrate = (b) => { if (b.getAttribute('aria-pressed') === 'true') return; pressed(langs, b); const f = film.cloneNode(); f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.film}?rel=0`; film.replaceWith(f); film = f; };   // a new frame, so the Back button does not step through the player
   langs.forEach((b) => (b.onclick = () => narrate(b)));
-  const follow = () => { if (film.paused && !film.currentTime) narrate(langs[JA ? 1 : 0]); }; follow(); onLang.push(follow);   // an unwatched film follows the page's language
+  const match = () => { if (!seen) narrate(langs[JA ? 1 : 0]); }; match(); onLang.push(match);   // an unwatched film follows the page's language
   $('#copy').onclick = async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText($('#bib').textContent); b.textContent = tx('Copied', 'コピーしました'); } catch { getSelection().selectAllChildren($('#bib')); b.textContent = tx('Selected, press Ctrl+C', '選択しました（Ctrl+Cでコピー）'); } setTimeout(() => (b.textContent = tx('Copy BibTeX', 'BibTeXをコピー')), 2200); };
 }
 const data = (f) => fetch(new URL(`../data/${f}`, import.meta.url)).then((r) => r.json());

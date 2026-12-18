@@ -16,4 +16,5 @@ python3 -m http.server 8000
 - `node tools/bench.mjs`: scores how the demo feels, with six kinds of simulated players and laps of the paper's route. Lower is better. `SPEEDS=1,1.5,2,2.5` sets the flock speeds (m/s) and `COUNT=3` the number of followers. `node tools/tune.mjs <minutes> <log.tsv>` searches the settings the paper does not give, over 1 to 2.5 m/s. Logs are in `../tuning/`.
 - Speed: `setSpeed(v)` in `js/nmpc.js` sets the flock's speed and scales the settings listed in `P.grow`. The page offers 1 to 2.5 m/s and 2 to 4 followers.
 - `python3 tools/mesh.py <STL folder> data/husky.json`: repacks the Husky meshes.
+- The three-minute film plays from YouTube. The two video ids are in `data-film` on the narration buttons in `index.html`; `js/site.js` builds the player address from them. The masters are in the folder above.
 - `node tools/shot.mjs <url> <folder> <width> <height> <name::position>`: screenshots.
