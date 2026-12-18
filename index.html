@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flock navigation with decentralized NMPC</title>
+<meta name="claude:search" content="Project page for a robotics paper on decentralized nonlinear model predictive control (NMPC) for flock navigation. Scroll through a 3D course with three Husky robots, drive the leader in a live browser demo while two followers avoid obstacles from simulated LiDAR, step through the point cloud processing, and read the results, video and citation. A switch changes the page between English and Japanese. Dark, cinematic page with lime highlights.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Three robots cross an unknown course as a flock. Each follower avoids obstacles using the point cloud from its own LiDAR. Paper, live demo and video.">
+<meta name="theme-color" content="#05080a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2305080a'/%3E%3Cpath d='M16 5l5 11-5-2.4L11 16zM8.500 16l4.500 10-4.500-2.200L4 26zM23.500 16l4.500 10-4.500-2.200L19 26z' fill='%23c6f24e'/%3E%3C/svg%3E">
+<link rel="preload" href="media/geologica.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<script>document.documentElement.classList.add('js')</script>
+<script type="module" src="js/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#demo" data-ja="デモへ移動">Skip to the demo</a>
+<header class="bar">
+  <a class="mark" href="#top"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2l5 11-5-2.400L9 13zM6.500 14l4.500 10-4.500-2.200L2 24zM21.500 14l4.500 10-4.500-2.200L17 24z"/></svg><span data-ja="群れの誘導制御">Flock navigation</span></a>
+  <nav aria-label="Page">
+    <a href="#film"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="2.5"/><path d="M8.5 7.6v4.8l4-2.4z"/></svg><span data-ja="動画">Video</span></a>
+    <a href="https://doi.org/10.3389/frobt.2025.1540808"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6.5L15.5 6.5v11H5zM11.5 2.5v4h4M7.8 10.5h5M7.8 13.5h5"/></svg><span data-ja="論文">Paper</span></a>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ja" lang="ja" aria-pressed="false">日本語</button></div>
+    <a class="pill" href="#demo" data-ja="デモを試す">Live demo</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <div class="stage">
+    <canvas id="hero" role="img" aria-label="Three Husky robots drive through a course of barriers, barrels and cones. As you scroll, the camera rises and the obstacles turn into the points a LiDAR would see." data-ja-aria-label="3台のHuskyが、バリアやドラム、コーンの間を走ります。スクロールすると視点が上がり、障害物がLiDARの点群に変わります。"></canvas>
+    <div class="title">
+      <h1><span class="s" data-ja="未知の障害物環境における、リアルタイムの障害物回避を備えた&lt;br&gt;分散型非線形モデル予測制御による">Decentralized nonlinear model predictive control-based</span> <span class="l" data-ja="群れの誘導制御">flock navigation</span> <span class="s" data-ja="&lt;span lang=&quot;en&quot;&gt;Decentralized nonlinear model predictive control-based flock navigation with real-time obstacle avoidance in unknown obstructed environments&lt;/span&gt;">with real-time obstacle avoidance in unknown obstructed environments</span></h1>
+      <div class="rest">
+        <p class="go"><a class="btn main" href="#demo"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 15.5 16 10 13 4.5 16z"/></svg><span data-ja="リーダーを操縦する">Drive the leader</span></a><a class="btn" href="#film"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="2.5"/><path d="M8.5 7.6v4.8l4-2.4z"/></svg><span data-ja="動画を見る">Watch the video</span></a><a class="btn" href="https://doi.org/10.3389/frobt.2025.1540808"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6.5L15.5 6.5v11H5zM11.5 2.5v4h4M7.8 10.5h5M7.8 13.5h5"/></svg><span data-ja="論文を読む">Read the paper</span></a></p>
+        <p class="who" data-ja="&lt;a href=&quot;https://nuthasith.github.io/&quot;&gt;Nuthasith Gerdpratoom&lt;/a&gt;，&lt;a href=&quot;https://sites.google.com/site/kaoruyamamotoweb/home&quot;&gt;山本 薫&lt;/a&gt;"><a href="https://nuthasith.github.io/">Nuthasith Gerdpratoom</a> and <a href="https://sites.google.com/site/kaoruyamamotoweb/home">Kaoru Yamamoto</a></p>
+        <p class="where" data-ja="九州大学 大学院システム情報科学府・システム情報科学研究院">Graduate School and Faculty of Information Science and Electrical Engineering, Kyushu University</p>
+        <p class="logos"><img src="media/logo_kyushu.png" width="300" height="82" alt="Kyushu University" data-ja-alt="九州大学"><a href="https://doi.org/10.3389/frobt.2025.1540808"><img src="media/logo_frontiers.svg" width="2811" height="590" alt="Frontiers in Robotics and AI, 10 June 2025"></a></p>
+      </div>
+    </div>
+    <p class="hint" aria-hidden="true" data-ja="スクロールすると点群に切り替わります">Scroll to see what they sense</p>
+    <button class="round" id="heroPlay" type="button" aria-label="Pause the robots"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path class="pause" d="M7 5v10M13 5v10"/><path class="play" d="M7 4.500v11l8.500-5.500z"/></svg></button>
+  </div>
+</section>
+
+<section class="say wrap">
+  <p data-ja="3台のロボットが群れになって走ります。軌道を知っているのはリーダーだけです。フォロワーは、非線形モデル予測制御（NMPC）と自身のLiDARを使って群れを保ち、障害物を避けます。">Three robots move as a flock, but only the leader knows the route. Its followers stay close and avoid obstacles using nonlinear model predictive control (NMPC) and their own LiDAR.</p>
+</section>
+
+<section class="demo" id="demo" aria-labelledby="demo-h">
+  <div class="wrap head">
+    <h2 id="demo-h" data-ja="リーダーを操縦する">Drive the leader</h2>
+    <p data-ja="矢印キー、マウス、スティックのどれでも動かせます。2台のフォロワーは、自身のLiDARの計測値と、近傍から送られてくる1秒先までの予測軌道を使い、このブラウザの中で、NMPCの問題を毎秒10回解いています。地図は持っていません。">Steer with the arrow keys, the mouse or the stick. Both followers solve their NMPC problem in your browser ten times a second, from their own LiDAR scan and the paths their neighbors predict for the next second. They have no map.</p>
+  </div>
+  <div class="wrap">
+    <div class="sim" id="sim">
+      <canvas id="demoView" tabindex="0" aria-label="Simulation. The arrow keys or W, A, S and D drive the leader." data-ja-aria-label="シミュレーション。矢印キーかW、A、S、Dキーでリーダーを操縦します。"></canvas>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Who drives the leader" data-ja-aria-label="リーダーの操縦"><button type="button" data-mode="route" aria-pressed="true" data-ja="論文の軌道">Paper’s route</button><button type="button" data-mode="you" aria-pressed="false" data-ja="自分で操縦">You drive</button></div>
+        <div class="seg" role="group" aria-label="Who follows whom" data-ja-aria-label="どのロボットを近傍とするか"><button type="button" data-links="all" aria-pressed="true" data-ja="全結合">Fully connected</button><button type="button" data-links="chain" aria-pressed="false" data-ja="直列">Chain</button></div>
+        <label class="pick"><select id="followers" aria-label="Number of followers" data-ja-aria-label="フォロワーの台数"><option value="2" data-ja="フォロワー2台">2 followers</option><option value="3" data-ja="フォロワー3台">3 followers</option><option value="4" data-ja="フォロワー4台">4 followers</option></select></label>
+        <label class="speed"><span data-ja="速度">Speed</span><input type="range" id="speed" min="1" max="2.5" step="0.1" value="1.5"><output id="speedOut" for="speed">1.5 m/s</output></label>
+        <button type="button" class="chip" id="graph" aria-pressed="true" data-ja="グラフ">Graph</button>
+        <button type="button" class="chip" id="lidar" aria-pressed="false" data-ja="点群だけ表示">Point-cloud only</button>
+        <button type="button" class="chip" id="barrel" aria-pressed="false" data-ja="障害物を置く">Add a barrel</button>
+        <button type="button" class="chip" id="reset" data-ja="最初から">Reset</button>
+        <p class="tip" id="tip" role="status"></p>
+      </div>
+      <span class="tag" data-tag="0" data-ja="リーダー">Leader</span><span class="tag" data-tag="1" data-ja="フォロワー1">Follower 1</span><span class="tag" data-tag="2" data-ja="フォロワー2">Follower 2</span><span class="tag" data-tag="3" data-ja="フォロワー3" hidden>Follower 3</span><span class="tag" data-tag="4" data-ja="フォロワー4" hidden>Follower 4</span>
+      <div class="stick" id="stick" aria-hidden="true"><span></span></div>
+      <div class="info">
+      <p class="legend"><span class="k lead" data-ja="リーダーの予測軌道">Leader’s predicted trajectory</span><span class="k foll" data-ja="フォロワーの予測軌道（NMPC）">Followers’ NMPC trajectories</span></p>
+      <dl class="read">
+        <div><dt data-ja="フォロワー1">Follower 1</dt><dd id="r1" data-ja="準備中">starting</dd></div>
+        <div><dt data-ja="フォロワー2">Follower 2</dt><dd id="r2" data-ja="準備中">starting</dd></div>
+        <div hidden><dt data-ja="フォロワー3">Follower 3</dt><dd id="r3" data-ja="準備中">starting</dd></div>
+        <div hidden><dt data-ja="フォロワー4">Follower 4</dt><dd id="r4" data-ja="準備中">starting</dd></div>
+      </dl>
+      </div>
+    </div>
+    <p class="note" data-ja="ブラウザで動くように、このデモでは論文で使ったPANOCよりも簡単なソルバを用い、Gazeboの代わりに運動学モデルでロボットを動かしています。重みなどの値もデモ用に調整しています。そのため、論文ほどの性能が出ないことがあります。以下に示す結果は、PANOCとGazeboで得たものです。">To run in your browser, this demo uses a simpler solver than PANOC, which we use in the paper, and a kinematic robot model instead of Gazebo, with its own tuning. It may not perform as well as in the paper. Our results below were obtained with PANOC and Gazebo.</p>
+  </div>
+</section>
+
+<section class="clips" aria-labelledby="clips-h">
+  <div class="wrap head row">
+    <div><h2 id="clips-h" data-ja="Gazeboでの走行の様子">Recorded in Gazebo</h2><p data-ja="Clearpath社のHusky 3台を、リーダー1台とフォロワー2台に分けて走らせました。映像は2倍速です。">Three Clearpath Husky robots, one leader and two followers, at twice the recorded speed.</p></div>
+    <div class="arrows"><button class="round" type="button" id="clipPause" aria-label="Pause the clips"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path class="pause" d="M7 5v10M13 5v10"/><path class="play" d="M7 4.500v11l8.500-5.500z"/></svg></button><button class="round" type="button" data-clip="-1" aria-label="Previous clip" data-ja-aria-label="前の映像"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></button><button class="round" type="button" data-clip="1" aria-label="Next clip" data-ja-aria-label="次の映像"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button></div>
+  </div>
+  <ul class="reel" id="reel" tabindex="0" aria-label="Simulation clips" data-ja-aria-label="シミュレーション映像">
+      <li class="clip" style="--w:1158">
+        <video muted loop playsinline preload="none" width="1158" height="640" poster="media/clip_lidar.jpg" src="media/clip_lidar.mp4" aria-label="LiDAR and simulation" data-ja-aria-label="点群とシミュレーション"></video>
+        <h3 data-ja="点群とシミュレーション">LiDAR and simulation</h3><p data-ja="RVizに表示したLiDARの点群と、同じ走行をGazeboで見た様子です。 &lt;a href=&quot;https://youtu.be/APg52Rw725M&quot;&gt;YouTubeで全編を見る&lt;/a&gt;">The LiDAR points in RViz, next to the same run in Gazebo. <a href="https://youtu.be/APg52Rw725M">Full recording on YouTube</a></p>
+      </li>
+      <li class="clip" style="--w:676">
+        <video muted loop playsinline preload="none" width="676" height="640" poster="media/clip_top.jpg" src="media/clip_top.mp4" aria-label="Top view" data-ja-aria-label="上面図"></video>
+        <h3 data-ja="上面図">Top view</h3><p data-ja="コース全体を真上から見た映像です。バリア、消火栓、大型のごみ箱、工事用コーンが置かれています。 &lt;a href=&quot;https://youtu.be/u8TcpLy7NKI&quot;&gt;YouTubeで全編を見る&lt;/a&gt;">The whole course from above, with barriers, fire hydrants, dumpsters and construction cones. <a href="https://youtu.be/u8TcpLy7NKI">Full recording on YouTube</a></p>
+      </li>
+      <li class="clip" style="--w:1160">
+        <video muted loop playsinline preload="none" width="1160" height="640" poster="media/clip_layout.jpg" src="media/clip_layout.mp4" aria-label="Scattered barrels" data-ja-aria-label="障害物を散らしたコース"></video>
+        <h3 data-ja="障害物を散らしたコース">Scattered barrels</h3><p data-ja="工事用ドラムをあちこちに散らした、もう1つの配置です。 &lt;a href=&quot;https://youtu.be/qidWLiMmjtk&quot;&gt;YouTubeで全編を見る&lt;/a&gt;">A second layout, with the barrels spread across the floor. <a href="https://youtu.be/qidWLiMmjtk">Full recording on YouTube</a></p>
+      </li>
+  </ul>
+</section>
+
+<section class="sees" aria-labelledby="sees-h">
+  <div class="wrap two">
+    <div class="side">
+      <h2 id="sees-h" data-ja="720点で捉えたコース">The course in 720 points</h2>
+      <p data-ja="LiDARは1回転で720方向を計測し、計測範囲は5&amp;nbsp;mです。ソルバに渡す点が1つ増えるたびに、予測ホライズンの10ステップそれぞれで制約が1つ増えます。そこで、NMPCの問題を解く前に、3段階の処理で点群を減らします。">Each LiDAR samples 720 directions per turn, out to 5&nbsp;m. Every point passed to the solver adds a constraint at each of the 10 prediction steps, so the follower first reduces the point cloud in three steps.</p>
+      <div class="steps" role="group" aria-label="Point cloud processing" data-ja-aria-label="点群処理"><button type="button" data-stage="0" aria-pressed="true" data-ja="すべての計測点">All returns</button><button type="button" data-stage="1" aria-pressed="false" data-ja="前方の点だけ">In front</button><button type="button" data-stage="2" aria-pressed="false" data-ja="4点のうち最も近い点">Closest of four</button><button type="button" data-stage="3" aria-pressed="false" data-ja="近傍ロボットを除外">Neighbors removed</button></div>
+      <div class="stagetext" aria-live="polite"><p data-stage-text="0" data-ja="この瞬間に、フォロワー2のLiDARが捉えた点です。ほかのロボットに当たった点も含まれています。">Everything the LiDAR of follower 2 hits at this moment, including the other robots.</p><p data-stage-text="1" hidden data-ja="方向フィルタリングでは、近傍の重み付き平均位置の方向に垂直な参照平面をフォロワーの中心に置き、その後ろにある点を取り除きます。">Directional filtering places a plane through the follower, perpendicular to the direction of its neighbors’ weighted average position, and drops the points behind it.</p><p data-stage-text="2" hidden data-ja="ダウンサンプリングでは、残った点を4点ずつに分け、それぞれ最も近い点だけを残します。3次元の点群では、4点ずつではなくボクセルグリッドで分けます。">Down-sampling groups the remaining points in fours and keeps the closest one. For 3D point clouds, a voxel grid forms the groups.</p><p data-stage-text="3" hidden data-ja="最後に、近傍のロボットに当たった点を取り除きます。ロボット間の距離は、分離の拘束が保つからです。">Points on neighboring robots are dropped, because the separation constraint already keeps the robots apart.</p></div>
+    </div>
+    <figure>
+      <canvas id="scan" tabindex="0" aria-label="The LiDAR points around follower 2 in 3D. Drag or use the arrow keys to rotate." data-ja-aria-label="フォロワー2のまわりの点群。ドラッグか矢印キーで回転します。"></canvas>
+      <span class="tag" data-ja="リーダー">Leader</span><span class="tag" data-ja="フォロワー1">Follower 1</span><span class="tag" data-ja="フォロワー2">Follower 2</span>
+      <figcaption><span><b id="count">720</b> <span id="countOf">points</span></span><span data-ja="ドラッグで回転できます。点群はコースの地図から再現しました。">Drag to rotate. Scan re-created from the course map.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="method" id="method" aria-labelledby="method-h">
+  <div class="wrap head">
+    <h2 id="method-h" data-ja="各フォロワーが解くNMPC問題">Each follower’s NMPC problem</h2>
+    <p data-ja="各フォロワーは0.1秒ごとに、10ステップ、つまり1秒先までを予測ホライズンとして次の問題を解き、得られた予測軌道を近傍と共有します。式を選ぶと、その意味が図に表示されます。">Every 0.1&nbsp;s, each follower solves the problem below over a horizon of 10 steps, or one second, and shares the predicted trajectory with its neighbors. Select a line to see it on the course.</p>
+  </div>
+  <div class="wrap two flip">
+    <div class="plan"><svg id="plan" viewBox="0 0 640 560" role="img" aria-label="Top view of follower 2, its predicted path, its neighbors and the kept LiDAR points" data-ja-aria-label="フォロワー2、予測軌道、近傍、残った点を上から見た図"></svg></div>
+    <div>
+      <ol class="problem">
+        <li><button type="button" data-row="objective" aria-pressed="false">
+          <span class="eq"><em data-ja="最小化">minimize</em> <math aria-hidden="true"><mover><mi>J</mi><mo>~</mo></mover><mo>(</mo><msubsup><mi>𝒖</mi><mi>i</mi><mi>t</mi></msubsup><mo>)</mo></math></span><span class="what"><strong data-ja="評価関数">Objective</strong> <span data-ja="制御入力を抑えながら、近傍の位置と速度の重み付き平均に追従します。位置の重みは、リーダーに近いロボットほど大きくなります。5ステップより先では、近傍に近づきすぎるとペナルティが加わります。">Use little control effort and stay with the neighbors’ weighted average position and velocity. Robots nearer the leader weigh more. After step 5, coming too close to a neighbor adds a penalty.</span></span>
+        </button></li>
+        <li><button type="button" data-row="model" aria-pressed="false">
+          <span class="eq"><em data-ja="制約条件">subject to</em> <math aria-hidden="true"><msubsup><mi>x</mi><mi>i</mi><mrow><mi>t</mi><mo lspace="0" rspace="0">+</mo><mi>k</mi><mo lspace="0" rspace="0">+</mo><mn>1</mn><mo lspace="0.1em" rspace="0.1em">|</mo><mi>t</mi></mrow></msubsup><mo>=</mo><msub><mi>f</mi><mi>i</mi></msub><mo>(</mo><msubsup><mi>x</mi><mi>i</mi><mrow><mi>t</mi><mo lspace="0" rspace="0">+</mo><mi>k</mi><mo lspace="0.1em" rspace="0.1em">|</mo><mi>t</mi></mrow></msubsup><mo>,</mo><msubsup><mi>u</mi><mi>i</mi><mrow><mi>t</mi><mo lspace="0" rspace="0">+</mo><mi>k</mi><mo lspace="0.1em" rspace="0.1em">|</mo><mi>t</mi></mrow></msubsup><mo>)</mo></math></span><span class="what"><strong data-ja="ロボットのモデル">Robot model</strong> <span data-ja="並進速度と旋回速度の2つを入力とする、ユニサイクルモデルで予測します。">The prediction follows a unicycle model with two inputs, forward speed and turn rate.</span></span>
+        </button></li>
+        <li><button type="button" data-row="limits" aria-pressed="false">
+          <span class="eq"><math aria-hidden="true"><msubsup><mi>u</mi><mi>i</mi><mrow><mi>t</mi><mo lspace="0" rspace="0">+</mo><mi>k</mi><mo lspace="0.1em" rspace="0.1em">|</mo><mi>t</mi></mrow></msubsup><mo>∈</mo><msub><mi>𝒰</mi><mi>i</mi></msub><mo>,</mo><mspace width="0.6em"></mspace><msubsup><mi>x</mi><mi>i</mi><mrow><mi>t</mi><mo lspace="0" rspace="0">+</mo><mi>k</mi><mo lspace="0" rspace="0">+</mo><mn>1</mn><mo lspace="0.1em" rspace="0.1em">|</mo><mi>t</mi></mrow></msubsup><mo>∈</mo><msub><mi>𝒳</mi><mi>i</mi></msub></math></span><span class="what"><strong data-ja="入力と状態の制約">Input and state limits</strong> <span data-ja="並進速度は−0.1～1.0&amp;nbsp;m/s、旋回速度は±8&amp;nbsp;rad/s以内、位置はx、yとも±10&amp;nbsp;m以内に収めます。">Speed stays between −0.1 and 1.0&nbsp;m/s, turn rate within ±8&nbsp;rad/s, and position within ±10&nbsp;m on both axes.</span></span>
+        </button></li>
+        <li><button type="button" data-row="obstacle" aria-pressed="true">
+          <span class="eq"><math aria-hidden="true"><msubsup><mi>r</mi><mi>s</mi><mn>2</mn></msubsup><mo>−</mo><msup><mrow><mo>‖</mo><msubsup><mi>p</mi><mi>i</mi><mrow><mi>t</mi><mo lspace="0" rspace="0">+</mo><mi>k</mi><mo lspace="0" rspace="0">+</mo><mn>1</mn><mo lspace="0.1em" rspace="0.1em">|</mo><mi>t</mi></mrow></msubsup><mo>−</mo><msubsup><mi>p</mi><mrow><mi>m</mi><mo lspace="0.1em" rspace="0.1em">|</mo><mi>i</mi></mrow><mi>t</mi></msubsup><mo>‖</mo></mrow><mn>2</mn></msup><mo>≤</mo><mn>0</mn></math></span><span class="what"><strong data-ja="障害物回避">Obstacle avoidance</strong> <span data-ja="残った各点を中心に、半径&lt;i&gt;r&lt;/i&gt;&lt;sub&gt;s&lt;/sub&gt;の円を考えます。予測した位置は、どの円にも入ってはいけません。本論文で新たに加えた制約です。">Every predicted position stays outside a circle of radius <i>r</i><sub>s</sub> around each kept LiDAR point. This constraint is new in this paper.</span></span>
+        </button></li>
+        <li><button type="button" data-row="separation" aria-pressed="false">
+          <span class="eq"><math aria-hidden="true"><msubsup><mi>d</mi><mrow><mi>j</mi><mo lspace="0.1em" rspace="0.1em">|</mo><mi>i</mi></mrow><mrow><mi>t</mi><mo lspace="0" rspace="0">+</mo><mi>k</mi><mo lspace="0" rspace="0">+</mo><mn>1</mn><mo lspace="0.1em" rspace="0.1em">|</mo><mi>t</mi></mrow></msubsup><mo>≥</mo><msub><mi>d</mi><mrow><mi>i</mi><mo>,</mo><mtext>sep</mtext></mrow></msub></math></span><span class="what"><strong data-ja="分離">Separation</strong> <span data-ja="最初の5ステップでは、どの近傍とも&lt;i&gt;d&lt;/i&gt;&lt;sub&gt;i,sep&lt;/sub&gt;以上の距離を保ちます。">The distance to each neighbor stays above <i>d</i><sub>i,sep</sub> for the first 5 steps.</span></span>
+        </button></li>
+      </ol>
+      <p class="solver"><a href="https://alphaville.github.io/optimization-engine/"><img src="media/logo_open.png" width="606" height="299" alt="OpEn, Optimization Engine"></a><span data-ja="この問題は、OpEnで生成したRustコードを使い、PANOCで解いています。">We solve this problem with PANOC, using Rust code generated by OpEn.</span></p>
+    </div>
+  </div>
+  <div class="wrap"><details class="params"><summary data-ja="論文で用いた設定">Settings used in the paper</summary><table><tbody><tr><th scope="row" data-ja="予測ホライズン">Prediction horizon</th><td data-ja="10ステップ（1ステップ0.1 s）">10 steps of 0.1 s</td></tr><tr><th scope="row" data-ja="分離をハード拘束とする区間">Hard separation horizon</th><td data-ja="最初の5ステップ">5 steps</td></tr><tr><th scope="row" data-ja="割引率 γ">Discount factor γ</th><td>0.8</td></tr><tr><th scope="row" data-ja="分離のソフト拘束の重み">Soft separation weight</th><td>20</td></tr><tr><th scope="row" data-ja="後方のロボットに対する整列の重み β">Alignment weight for robots behind, β</th><td>0.5</td></tr><tr><th scope="row" data-ja="結合と整列のバランスを決める係数 q&lt;sub&gt;st&lt;/sub&gt;、c">Trade-off weights q<sub>st</sub> and c</th><td data-ja="0.5、10">0.5 and 10</td></tr><tr><th scope="row" data-ja="ダウンサンプリング係数">Down-sampling factor</th><td>4</td></tr><tr><th scope="row">LiDAR</th><td data-ja="1回転720点、計測範囲5 m">720 samples per turn, 5 m range</td></tr><tr><th scope="row" data-ja="ソルバの許容誤差 ε、δ">Solver tolerances ε and δ</th><td data-ja="10&lt;sup&gt;−5&lt;/sup&gt;、10&lt;sup&gt;−4&lt;/sup&gt;">10<sup>−5</sup> and 10<sup>−4</sup></td></tr><tr><th scope="row" data-ja="計算の打ち切り時間（HIL）">Solve-time cut-off (hardware test)</th><td>95 ms</td></tr></tbody></table></details></div>
+</section>
+
+<section class="results" id="results" aria-labelledby="results-h">
+  <div class="wrap head center">
+    <h2 id="results-h" data-ja="群れはまとまって走れるか">Does the flock stay together?</h2>
+    <p data-ja="まずGazeboで走らせ、次にフォロワーごとのソルバを別々のRaspberry Piへ移して試しました。">We ran the controller in Gazebo, then moved each follower’s solver to its own Raspberry Pi.</p>
+  </div>
+  <article class="wrap study" id="centroid">
+    <h3 data-ja="VFHよりも群れがまとまる">Closer to the centroid than with VFH</h3>
+    <p class="lede" data-ja="偏差は、群れの重心から各ロボットまでの距離を3台で平均した値です。比較対象は、ベクトル場ヒストグラム法（VFH）で障害物を避ける群れ制御です。">Deviation is the distance of the robots from their centroid, averaged over the three. The comparison is flocking with vector field histogram (VFH) obstacle avoidance.</p>
+    <div class="pair">
+      <figure class="panel chart"><figcaption data-ja="群れの重心からの平均偏差 (m)">Average deviation from the centroid (m)</figcaption><div class="legend"><span class="k ours" data-ja="提案手法（NMPC）">Proposed NMPC</span><span class="k vfh">VFH</span></div><div class="plot" id="fig9"></div><p class="src" data-ja="曲線は論文のFig. 9を描き直したものです。">Curves traced from Fig. 9 of the paper.</p></figure>
+      <dl class="nums">
+        <div class="ours"><dd>1.27 <small>m</small></dd><dt data-ja="提案手法（NMPC）での、走行全体の平均偏差">Mean deviation over the run with the proposed NMPC.</dt></div>
+        <div><dd>2.04 <small>m</small></dd><dt data-ja="VFHで障害物を避けた場合の、走行全体の平均偏差">Mean deviation over the run with VFH obstacle avoidance.</dt></div>
+      </dl>
+    </div>
+  </article>
+  <article class="study" id="hardware">
+  <div class="wrap">
+    <h3 data-ja="Raspberry Pi&amp;nbsp;4でもソルバが動く">The solver runs on a Raspberry Pi&nbsp;4</h3>
+    <p class="lede" data-ja="ハードウェア・イン・ザ・ループ（HIL）シミュレーションでは、ステーション計算機でGazeboを動かし、各フォロワーのソルバは別々のRaspberry Pi&amp;nbsp;4&amp;nbsp;Bで動かします。両者はROSを介し、TCP/IPで通信します。">In the hardware-in-the-loop simulation, a station computer runs Gazebo and each follower’s solver runs on its own Raspberry Pi&nbsp;4&nbsp;B. They communicate over TCP/IP with ROS.</p>
+    <div class="hil">
+      <div class="box"><img src="media/logo_gazebo.svg" width="64" height="64" alt="Gazebo"><span><strong data-ja="ステーション計算機">Station computer</strong><span data-ja="Gazeboとリーダーの制御">Gazebo simulation, leader controller</span></span></div>
+      <svg class="wires" viewBox="0 0 200 240" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120H100V60H200M100 120V180H200"/></svg>
+      <div class="box pi"><img src="media/pi_top.png" width="269" height="209" alt="" loading="lazy"><span><strong>Raspberry Pi 4 B</strong><span data-ja="フォロワー1のNMPCソルバ">NMPC solver of follower 1</span></span></div>
+      <div class="box pi"><img src="media/pi_bot.png" width="258" height="201" alt="" loading="lazy"><span><strong>Raspberry Pi 4 B</strong><span data-ja="フォロワー2のNMPCソルバ">NMPC solver of follower 2</span></span></div>
+    </div>
+  </div>
+  <div class="pi-track" id="piTrack">
+    <div class="pi-stage">
+      <canvas id="pi" role="img" aria-label="A Raspberry Pi 4 Model B turns as you scroll, then the view moves into its processor." data-ja-aria-label="スクロールに合わせてRaspberry Pi 4 Model Bが回転し、プロセッサへ近づいていきます。"></canvas>
+      <p class="pi-say"><strong>Raspberry Pi 4 B</strong><span data-ja="フォロワー1台につき1枚">One board for each follower</span></p>
+      <p class="pi-say"><strong data-ja="4コアのCortex-A72、1.5&amp;nbsp;GHz">Quad-core Cortex-A72 at 1.5&nbsp;GHz</strong><span data-ja="NMPCソルバが使うのは約1コア">The NMPC solver uses about one core</span></p>
+    </div>
+  </div>
+  <div class="wrap" id="piResult">
+    <div class="pair">
+      <figure class="panel chart"><figcaption data-ja="計算時間 (ms)">Solving time (ms)</figcaption><p class="sub" data-ja="フォロワー1">Follower 1</p><div class="plot" id="fig13a"></div><p class="sub" data-ja="フォロワー2">Follower 2</p><div class="plot" id="fig13b"></div><p class="src" data-ja="波形は論文のFig. 13を描き直したものです。破線は打ち切り時間の95&amp;nbsp;msを示します。">Traces redrawn from Fig. 13 of the paper. The dashed line is the 95&nbsp;ms cut-off.</p></figure>
+      <dl class="nums">
+        <div><dd>17.19 <small>ms</small></dd><dt data-ja="フォロワー1の平均計算時間">Average solving time for follower 1.</dt></div>
+        <div><dd>24.6 <small>ms</small></dd><dt data-ja="フォロワー2の平均計算時間">Average solving time for follower 2.</dt></div>
+        <div><dd>98% <small data-ja="（1コア換算）">of one core</small></dd><dt data-ja="ソルバの平均CPU使用率。各ボードは4コアです。">Average CPU use of the solver on each four-core board.</dt></div>
+      </dl>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="note" data-ja="サンプリング周期は100&amp;nbsp;msです。計算が95&amp;nbsp;msに達すると、ソルバはそこで打ち切り、それまでに得た解のうち、評価関数の値が最も小さいものを返します。打ち切りはときおり、主にフォロワー2で起きましたが、群れは最後までコースを走り切りました。">The sampling period is 100&nbsp;ms. A solver that reaches the 95&nbsp;ms cut-off stops and returns the lowest-cost solution it has found. This happens occasionally, mostly for follower 2, and the fleet still completed the course.</p>
+  </div>
+  </article>
+</section>
+
+<section class="film" id="film" aria-labelledby="film-h">
+  <div class="wrap head row">
+    <div><h2 id="film-h" data-ja="3分でわかる論文の内容">The paper in three minutes</h2><p data-ja="手法と結果をナレーション付きでまとめました。日本語と英語から選べます。">A narrated summary of the method and the results, in English or Japanese.</p></div>
+    <div class="seg" role="group" aria-label="Narration" data-ja-aria-label="ナレーションの言語"><button type="button" data-film="film" aria-pressed="true">English</button><button type="button" data-film="film_ja" aria-pressed="false" lang="ja">日本語</button></div>
+  </div>
+  <div class="wrap"><video id="filmv" controls playsinline preload="none" width="1280" height="720" poster="media/film.jpg" src="media/film.mp4"></video></div>
+</section>
+
+<section class="cite wrap" id="cite" aria-labelledby="cite-h">
+  <div class="row"><h2 id="cite-h" data-ja="引用">Cite this paper</h2><button class="btn" type="button" id="copy" data-ja="BibTeXをコピー">Copy BibTeX</button></div>
+  <pre id="bib" tabindex="0">@article{gerdpratoom2025decentralized,
+  title   = {Decentralized nonlinear model predictive control-based flock navigation
+             with real-time obstacle avoidance in unknown obstructed environments},
+  author  = {Gerdpratoom, Nuthasith and Yamamoto, Kaoru},
+  journal = {Frontiers in Robotics and AI},
+  volume  = {12},
+  pages   = {1540808},
+  year    = {2025},
+  doi     = {10.3389/frobt.2025.1540808}
+}</pre>
+  <p data-ja="本研究は、公益財団法人中島記念国際交流財団およびJSPS科研費JP24K07546の助成を受けました。">This work was supported by the Nakajima Foundation and JSPS KAKENHI Grant Number JP24K07546.</p>
+</section>
+</main>
+
+<footer class="wrap">
+  <p data-ja="論文 © 2025 Gerdpratoom and Yamamoto（&lt;a href=&quot;https://creativecommons.org/licenses/by/4.0/&quot;&gt;CC BY&lt;/a&gt;）。Huskyの3Dモデル © 2015 Clearpath Robotics（&lt;a href=&quot;media/husky.LICENSE.txt&quot;&gt;BSDライセンス&lt;/a&gt;）。コースは&lt;a href=&quot;https://github.com/husky/husky/blob/noetic-devel/husky_gazebo/worlds/clearpath_playpen.world&quot;&gt;clearpath_playpen&lt;/a&gt;をもとにしています。日本語ナレーションの音声：VOICEVOX:No.7">Paper © 2025 Gerdpratoom and Yamamoto, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>. Husky model © 2015 Clearpath Robotics, <a href="media/husky.LICENSE.txt">BSD license</a>. Course after <a href="https://github.com/husky/husky/blob/noetic-devel/husky_gazebo/worlds/clearpath_playpen.world">clearpath_playpen</a>. Japanese narration by VOICEVOX:No.7.</p>
+</footer>
+</body>
+</html>
